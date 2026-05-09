@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comprendiendo los Procedimientos Operativos Estándar (SOP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Misma base visual que pensamiento-sistemico-automovil.html */
+    :root {
+      --brand-primary: #F7810A;
+      --brand-secondary: #20387B;
+      --brand-surface: #f8f9fc;
+      --brand-ink: #1a1d26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Poppins", system-ui, sans-serif;
+      background: var(--brand-ink);
+      color: var(--brand-ink);
+    }
+
+    .brand-heading {
+      font-family: "Poppins", system-ui, sans-serif;
+      font-weight: 700;
+      color: var(--brand-secondary);
+    }
+
+    .brand-accent-primary {
+      color: var(--brand-primary);
+    }
+
+    .brand-accent-secondary {
+      color: var(--brand-secondary);
+      font-style: italic;
+    }
+
+    .deck {
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .deck:fullscreen,
+    .deck:-webkit-full-screen {
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Tipografía alineada a claude/claude.html — cuerpos y títulos más grandes para lectura a distancia */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.75rem, 4.5vw, 3.5rem);
+      background: linear-gradient(135deg, #ffffff 0%, var(--brand-surface) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .slide--align-start {
+      align-items: flex-start;
+    }
+
+    .slide--logo {
+      background: linear-gradient(135deg, #ffffff 0%, var(--brand-surface) 100%);
+    }
+
+    .title-hero {
+      text-align: center;
+      max-width: min(44rem, 100%);
+    }
+
+    .title-hero h1 {
+      font-size: clamp(1.85rem, 4.8vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--brand-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .title-hero p {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      color: #3d4454;
+      line-height: 1.55;
+    }
+
+    .slide--text-inner {
+      max-width: min(46rem, 100%);
+      width: 100%;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .slide--text-inner--wide {
+      max-width: min(64rem, 100%);
+    }
+
+    .slide .brand-kicker {
+      font-size: clamp(0.95rem, 1.5vw, 1.125rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .slide h2.brand-heading {
+      font-size: clamp(1.85rem, 4.5vw, 3rem);
+      line-height: 1.12;
+      margin-bottom: 1.35rem;
+    }
+
+    .slide--body {
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      line-height: 1.65;
+      color: #3d4454;
+    }
+
+    .slide--body p + p {
+      margin-top: 1rem;
+    }
+
+    .slide--body strong {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .slide--body em {
+      color: var(--brand-secondary);
+      font-style: italic;
+    }
+
+    .component-list {
+      list-style: none;
+      margin-top: 1rem;
+    }
+
+    .component-list li {
+      font-size: clamp(1.02rem, 1.9vw, 1.22rem);
+      line-height: 1.58;
+      color: #3d4454;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(32, 56, 123, 0.1);
+    }
+
+    .component-list li:last-child {
+      border-bottom: none;
+    }
+
+    .component-list strong {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    /* Diapositiva intro — panel tipo tarjeta del deck */
+    .slide--lead {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-lead {
+      width: 100%;
+      max-width: min(56rem, 100%);
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .lead-panel {
+      background: #fff;
+      border-radius: 16px;
+      padding: clamp(1.5rem, 4vw, 2.35rem);
+      border: 1px solid rgba(32, 56, 123, 0.14);
+      box-shadow: 0 8px 32px rgba(26, 29, 38, 0.08);
+      border-top: 4px solid var(--brand-primary);
+    }
+
+    .lead-panel .slide--body {
+      font-size: clamp(1.15rem, 2.65vw, 1.5rem);
+      line-height: 1.68;
+    }
+
+    .lead-panel .slide--body p {
+      margin: 0;
+    }
+
+    .benefits-table-wrap {
+      margin-top: 1rem;
+      overflow: hidden;
+      overflow-x: auto;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(32, 56, 123, 0.12);
+      box-shadow: 0 4px 20px rgba(26, 29, 38, 0.06);
+    }
+
+    .benefits-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(1rem, 1.9vw, 1.2rem);
+      line-height: 1.5;
+    }
+
+    .benefits-table th,
+    .benefits-table td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border: 1px solid rgba(32, 56, 123, 0.12);
+    }
+
+    .benefits-table th {
+      background: var(--brand-secondary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .benefits-table td:first-child {
+      background: rgba(247, 129, 10, 0.08);
+      font-weight: 600;
+      color: var(--brand-secondary);
+    }
+
+    .deck:fullscreen .deck-nav,
+    .deck:-webkit-full-screen .deck-nav {
+      display: none;
+    }
+
+    .deck-nav {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+    }
+
+    .deck-hint {
+      font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+      font-weight: 600;
+      color: #fff;
+      background: rgba(26, 29, 38, 0.72);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .deck-nav .btn-fullscreen {
+      font-family: "Poppins", sans-serif;
+      font-size: clamp(0.82rem, 1.35vw, 0.95rem);
+      font-weight: 600;
+      border: none;
+      background: var(--brand-secondary);
+      color: #fff;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 8px 24px rgba(32, 56, 123, 0.25);
+    }
+
+    .deck-nav .btn-fullscreen:hover {
+      background: var(--brand-primary);
+      color: #fff;
+    }
+
+    .deck-nav .btn-fullscreen:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 600px) {
+      .deck-nav {
+        top: 0.65rem;
+        right: 0.65rem;
+        left: 0.65rem;
+        align-items: stretch;
+      }
+
+      .deck-hint {
+        text-align: center;
+      }
+
+      .deck-nav .btn-fullscreen {
+        font-size: 0.72rem;
+        padding: 0.5rem 0.85rem;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck" role="region" aria-label="Comprendiendo los Procedimientos Operativos Estándar (SOP)">
+    <!-- 1 -->
+    <section class="slide slide--logo is-active" aria-hidden="false">
+      <div class="title-hero">
+        <h1>Comprendiendo los Procedimientos Operativos Estándar <span class="brand-accent-primary">(SOP)</span></h1>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide slide--lead" aria-hidden="true">
+      <div class="slide-lead">
+        <div class="lead-panel">
+          <div class="slide--body">
+            <p>Aquí se presenta qué es un SOP, su importancia en el mundo profesional y cómo una simple metáfora permite entender su valor estratégico.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">1 · ¿Qué es un SOP?</p>
+        <div class="slide--body">
+          <p>Un SOP (por sus siglas en inglés, Standard Operating Procedure) o Procedimiento Operativo Estándar, es un documento formal que describe detalladamente las instrucciones paso a paso necesarias para completar una tarea de manera consistente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">1 · ¿Qué es un SOP?</p>
+        <div class="slide--body">
+          <p>En términos técnicos, es un activo de proceso que busca asegurar que la calidad, la seguridad y la eficiencia se mantengan constantes, sin importar quién realice la tarea.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner slide--text-inner--wide">
+        <p class="brand-kicker">1 · ¿Qué es un SOP?</p>
+        <div class="slide--body">
+          <p>Componentes clave de un SOP:</p>
+        </div>
+        <ul class="component-list">
+          <li><strong>Título y Objetivo:</strong> ¿Qué se va a hacer y por qué?</li>
+          <li><strong>Alcance:</strong> ¿A quién aplica y en qué situaciones?</li>
+          <li><strong>Responsabilidades:</strong> ¿Quién es el dueño del proceso y quién lo ejecuta?</li>
+          <li><strong>Instrucciones paso a paso:</strong> La descripción lógica y secuencial de la actividad.</li>
+          <li><strong>Referencias y Firmas:</strong> Validación por parte de supervisores o expertos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">2 · ¿Para qué sirve un SOP?</p>
+        <div class="slide--body">
+          <p>La implementación de SOPs no es un capricho burocrático; es la columna vertebral de las organizaciones exitosas. Sus funciones principales son:</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">2 · Funciones principales</p>
+        <h2 class="brand-heading">A. Consistencia y <span class="brand-accent-primary">Calidad</span></h2>
+        <div class="slide--body">
+          <p>Permite que el resultado sea predecible. Si sigues el SOP &quot;A&quot;, siempre obtendrás el resultado &quot;B&quot;. Esto reduce la variabilidad que suele arruinar la experiencia del cliente o la integridad de un experimento científico.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">2 · Funciones principales</p>
+        <h2 class="brand-heading">B. Seguridad y Reducción de <span class="brand-accent-primary">Riesgos</span></h2>
+        <div class="slide--body">
+          <p>En entornos peligrosos (plantas químicas, hospitales, aviación), un error por olvido puede ser fatal. El SOP actúa como una red de seguridad que garantiza que no se omitan pasos críticos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">2 · Funciones principales</p>
+        <h2 class="brand-heading">C. Transferencia de <span class="brand-accent-primary">Conocimiento</span></h2>
+        <div class="slide--body">
+          <p>Evita que el conocimiento se quede solo en la cabeza de los empleados antiguos. Si un experto se retira, el SOP permite que el nuevo integrante aprenda el proceso correctamente desde el primer día.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">2 · Funciones principales</p>
+        <h2 class="brand-heading">D. Mejora <span class="brand-accent-primary">Continua</span></h2>
+        <div class="slide--body">
+          <p>No puedes mejorar algo que no está medido ni estandarizado. Al tener un proceso base, la empresa puede analizar en qué punto falla y actualizar el documento para hacerlo más eficiente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">3 · Metáfora Explicativa</p>
+        <h2 class="brand-heading">El Capitán del <span class="brand-accent-primary">Avión</span></h2>
+        <div class="slide--body">
+          <p>Para entender un SOP, imagina la cabina de un avión comercial.</p>
+          <p><strong>El Escenario:</strong> &gt; Un piloto con 20 años de experiencia y 15,000 horas de vuelo se prepara para despegar. A pesar de que ha realizado esta tarea miles de veces y podría hacerla &quot;con los ojos cerrados&quot;, antes de encender los motores, saca una Lista de Verificación (Checklist).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">3 · Metáfora Explicativa</p>
+        <h2 class="brand-heading">Lista de <span class="brand-accent-primary">verificación</span></h2>
+        <div class="slide--body">
+          <p>El copiloto lee cada punto en voz alta: &quot;¿Combustible?&quot;, el piloto verifica y responde: &quot;Cargado al 100%&quot;. &quot;¿Sistemas hidráulicos?&quot;, el piloto responde: &quot;Activos&quot;.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">3 · Metáfora Explicativa</p>
+        <h2 class="brand-heading">La <span class="brand-accent-primary">Lección</span></h2>
+        <div class="slide--body">
+          <p>El piloto no usa la lista porque no sepa volar; la usa porque el cerebro humano es falible y puede olvidar un pequeño detalle bajo estrés o por exceso de confianza.</p>
+          <p>El SOP es ese &quot;copiloto&quot; de papel. No es para quien no sabe qué hacer, sino para asegurar que incluso el mayor experto del mundo realice la tarea a la perfección todas las veces, garantizando que el &quot;avión&quot; (la empresa, el proyecto o la clase) aterrice siempre con éxito.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner slide--text-inner--wide">
+        <p class="brand-kicker">4 · Resumen de Beneficios</p>
+        <div class="benefits-table-wrap">
+          <table class="benefits-table">
+            <thead>
+              <tr>
+                <th scope="col">Desafío</th>
+                <th scope="col">Solución del SOP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Error Humano</td>
+                <td>Guía visual y escrita que evita olvidos.</td>
+              </tr>
+              <tr>
+                <td>Falta de Entrenamiento</td>
+                <td>Manual de autoaprendizaje rápido.</td>
+              </tr>
+              <tr>
+                <td>Variabilidad</td>
+                <td>Uniformidad en el producto o servicio final.</td>
+              </tr>
+              <tr>
+                <td>Auditorías</td>
+                <td>Prueba documental de que se siguen las reglas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <div class="slide--body">
+          <p><strong>Conclusión:</strong> Un SOP transforma el caos de las interpretaciones individuales en la armonía de un sistema predecible y escalable.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="deck-nav" aria-label="Navegación de la presentación">
+      <span class="deck-hint" id="slideHint">← → Espacio · avanzar</span>
+      <button type="button" class="btn-fullscreen" id="fullscreen">
+        Presentar en pantalla completa
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var deck = document.getElementById("deck");
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var total = slides.length;
+      var idx = 0;
+      var fsBtn = document.getElementById("fullscreen");
+      var hint = document.getElementById("slideHint");
+
+      function go(n) {
+        idx = Math.max(0, Math.min(total - 1, n));
+        slides.forEach(function (s, j) {
+          var on = j === idx;
+          s.classList.toggle("is-active", on);
+          s.setAttribute("aria-hidden", on ? "false" : "true");
+        });
+        if (hint) {
+          hint.textContent = "Diapositiva " + (idx + 1) + " de " + total + " · ← → Espacio";
+        }
+      }
+
+      function fullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function requestFullscreen(el) {
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        return Promise.reject();
+      }
+
+      fsBtn.addEventListener("click", function () {
+        if (fullscreenElement() !== deck) {
+          requestFullscreen(deck).catch(function () {});
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          go(idx + 1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          go(idx - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        }
+      });
+
+      go(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+Introducción a la Inteligencia Artificial
+    Que es la IA
+    Prompt 
+    Modelos de IA
+    Chats de IA
+    Agentes de IA
+    La historia de la IA
+    Robots, lo que se viene
+
+Ecosistema Google
+    Gemini
+    Canva
+    Deep Research
+    Pomelli
+    NotebookLM
+    Flow 
+    Nano banana
+    Google AI Studio
+    Stitch
+    Google Labs
+
+Sistemas
+    Pensamiento sistémico
+    Que es un SOP
+    Como armar un plan de acción
+    Resolución de problemas usando IA 
+
+Crear aplicaciones con IA
+    Antigravity
+    Cursor
+    Claude
+
+Subir aplicaciones
+    Que es git
+    Usando docker
+    Bases de datos en railway
+    Como subir un proyecto a railway
+
+Presentaciones a clientes
+    Presentación a clientes
+    Modelos de negocio en tecnología
+    Acuerdos económicos
+    Seguimiento de proyectos (loom)
+    Entrega final
+    Post-venta  
+
+Producto
+    Product Discovery
+    Lo importante de las metricas
+    Que es un KPI
+    KPI de producto
+    Como crear un producto exitoso
+
+Estrategia
+    Pensamiento estrategico
+    Como armar una estrategia tecnologica
+
+Profesiones IA
+    Estudio del avatar con IA
+    Creación de contenido usando IA
+    Creación de aplicaciones usando IA
+    Agentes conversacionales Kapso
+    Agentes conversacionales Evolution API
+    Automatizaciones manychat
+    Páginas web
+    Ecommerce
+    Meta Ads con IA
+    Creando una clase con NotebookLM
+    Tablero de control para emprendedores 

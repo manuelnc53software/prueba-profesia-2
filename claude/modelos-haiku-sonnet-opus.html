@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude — Haiku, Sonnet y Opus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #F7810A;
+      --brand-secondary: #20387B;
+      --brand-surface: #f8f9fc;
+      --brand-ink: #1a1d26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Poppins", system-ui, sans-serif;
+      background: var(--brand-ink);
+      color: var(--brand-ink);
+    }
+
+    .brand-heading {
+      font-family: "Poppins", system-ui, sans-serif;
+      font-weight: 700;
+      color: var(--brand-secondary);
+    }
+
+    .brand-accent-primary {
+      color: var(--brand-primary);
+    }
+
+    .brand-accent-secondary {
+      color: var(--brand-secondary);
+      font-style: italic;
+    }
+
+    .deck {
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .deck:fullscreen,
+    .deck:-webkit-full-screen {
+      height: 100%;
+      width: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.5rem, 4vw, 3.5rem);
+      background: linear-gradient(135deg, #ffffff 0%, var(--brand-surface) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .slide--align-start {
+      align-items: flex-start;
+    }
+
+    .slide--logo {
+      background: linear-gradient(135deg, #ffffff 0%, var(--brand-surface) 100%);
+    }
+
+    .brand-logo-wrap {
+      text-align: center;
+    }
+
+    .brand-logo {
+      display: inline-block;
+      max-width: min(520px, 88vw);
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+    }
+
+    .slide--text-inner {
+      max-width: min(42rem, 100%);
+      width: 100%;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .slide--text-inner--wide {
+      max-width: min(58rem, 100%);
+    }
+
+    .slide .brand-kicker {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .slide h2.brand-heading {
+      font-size: clamp(1.65rem, 3.8vw, 2.65rem);
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .slide--body {
+      font-size: clamp(1rem, 2.1vw, 1.15rem);
+      line-height: 1.65;
+      color: #3d4454;
+    }
+
+    .slide--body p + p {
+      margin-top: 1rem;
+    }
+
+    .slide--body strong {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .slide--body em {
+      color: var(--brand-secondary);
+      font-style: italic;
+    }
+
+    /* Vista modelo: texto + gráfico */
+    .slide-model-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(1.5rem, 4vw, 2.25rem);
+      align-items: start;
+      width: 100%;
+      max-width: min(58rem, 100%);
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    @media (min-width: 840px) {
+      .slide-model-layout {
+        grid-template-columns: 1fr min(22rem, 38vw);
+        align-items: center;
+      }
+    }
+
+    .slide-model-layout .slide--body {
+      margin: 0;
+    }
+
+    .metric-panel {
+      background: #fff;
+      border-radius: 16px;
+      padding: clamp(1.15rem, 3vw, 1.5rem);
+      border: 1px solid rgba(32, 56, 123, 0.14);
+      box-shadow: 0 8px 32px rgba(26, 29, 38, 0.08);
+    }
+
+    .metric-panel__title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand-secondary);
+      margin-bottom: 1.1rem;
+      text-align: center;
+    }
+
+    .metric-row {
+      margin-bottom: 1rem;
+    }
+
+    .metric-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-row__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.4rem;
+      gap: 0.5rem;
+    }
+
+    .metric-row__label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--brand-secondary);
+    }
+
+    .metric-row__hint {
+      font-size: 0.72rem;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .metric-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(32, 56, 123, 0.1);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0;
+      background: linear-gradient(90deg, var(--brand-primary), #ff9f4a);
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.is-active .metric-fill {
+      width: var(--m, 50%);
+    }
+
+    .metric-legend {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(32, 56, 123, 0.1);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #6b7280;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1rem, 3vw, 1.5rem);
+      margin-top: 0.5rem;
+      text-align: left;
+    }
+
+    .model-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: clamp(1rem, 2.5vw, 1.35rem);
+      border: 1px solid rgba(32, 56, 123, 0.12);
+      box-shadow: 0 4px 20px rgba(26, 29, 38, 0.06);
+    }
+
+    .model-card__name {
+      font-family: "Poppins", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      color: var(--brand-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .model-card__name .tier {
+      color: var(--brand-primary);
+    }
+
+    .model-card p {
+      font-size: clamp(0.88rem, 1.6vw, 0.98rem);
+      line-height: 1.55;
+      color: #3d4454;
+      margin: 0;
+    }
+
+    .model-card p + p {
+      margin-top: 0.65rem;
+    }
+
+    .model-card strong {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .model-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .deck:fullscreen .deck-nav,
+    .deck:-webkit-full-screen .deck-nav {
+      display: none;
+    }
+
+    .deck-nav {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+    }
+
+    .deck-hint {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(26, 29, 38, 0.72);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .deck-nav .btn-fullscreen {
+      font-family: "Poppins", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: none;
+      background: var(--brand-secondary);
+      color: #fff;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 8px 24px rgba(32, 56, 123, 0.25);
+    }
+
+    .deck-nav .btn-fullscreen:hover {
+      background: var(--brand-primary);
+      color: #fff;
+    }
+
+    .deck-nav .btn-fullscreen:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 600px) {
+      .deck-nav {
+        top: 0.65rem;
+        right: 0.65rem;
+        left: 0.65rem;
+        align-items: stretch;
+      }
+
+      .deck-hint {
+        text-align: center;
+      }
+
+      .deck-nav .btn-fullscreen {
+        font-size: 0.72rem;
+        padding: 0.5rem 0.85rem;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck" role="region" aria-label="Modelos Claude: Haiku, Sonnet y Opus">
+    <section class="slide slide--logo is-active" aria-hidden="false">
+      <div class="brand-logo-wrap">
+        <img
+          class="brand-logo"
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_AI_logo.svg/3840px-Claude_AI_logo.svg.png"
+          width="3840"
+          height="1024"
+          alt="Claude, asistente de IA de Anthropic"
+          decoding="async"
+        />
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">Qué es un modelo</p>
+        <h2 class="brand-heading">Un <span class="brand-accent-primary">modelo de inteligencia artificial</span> es <em class="brand-accent-secondary">el cerebro de la IA</em>: interpreta lo que escribimos y arma la respuesta.</h2>
+        <div class="slide--body">
+          <p>No es el chat en sí: es lo que hay detrás. Cambiás de modelo y cambian <strong>capacidad</strong>, <strong>velocidad</strong> y <strong>costo</strong>, con la misma pantalla.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">Para qué sirve</p>
+        <h2 class="brand-heading">Sirve para <span class="brand-accent-primary">hablar con la IA</span> y que <em class="brand-accent-secondary">nos entienda</em>: intención en un lado, respuesta útil en el otro.</h2>
+        <div class="slide--body">
+          <p>Permite <strong>preguntas abiertas</strong> y segundas vueltas. El modelo que elijas marca qué tan rápido responde, qué tan “profundo” puede ir y cuánto consume cada intercambio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner">
+        <p class="brand-kicker">Tres niveles</p>
+        <h2 class="brand-heading">Es como hablar con <span class="brand-accent-primary">distintos especialistas</span>: mismo lugar, pero <em class="brand-accent-secondary">cada uno rinde mejor en otro tipo de consulta</em>.</h2>
+        <div class="slide--body">
+          <p><strong>Haiku</strong>, <strong>Sonnet</strong> y <strong>Opus</strong> son tres variantes de Claude: cada una calibra distinto <em>inteligencia</em>, <em>velocidad</em> y <em>costo</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Haiku -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide-model-layout">
+        <div>
+          <p class="brand-kicker">Modelo — Haiku</p>
+          <h2 class="brand-heading"><span class="brand-accent-primary">Haiku</span> prioriza <em class="brand-accent-secondary">velocidad y volumen</em></h2>
+          <div class="slide--body">
+            <p>Tareas cortas, clasificar, borradores rápidos, alto volumen. <strong>Muy rápido y económico</strong>. Para lo más fino o largo, conviene un modelo superior.</p>
+          </div>
+        </div>
+        <aside class="metric-panel" aria-label="Comparativo aproximado para Haiku">
+          <p class="metric-panel__title">Relación aproximada</p>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Inteligencia</span>
+              <span class="metric-row__hint">tareas exigentes</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 38%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Velocidad</span>
+              <span class="metric-row__hint">tiempo de respuesta</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 94%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Costo relativo</span>
+              <span class="metric-row__hint">más largo = más caro</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 22%"></div></div>
+          </div>
+          <p class="metric-legend">Comparación orientativa dentro de la familia Claude.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5 Sonnet -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide-model-layout">
+        <div>
+          <p class="brand-kicker">Modelo — Sonnet</p>
+          <h2 class="brand-heading"><span class="brand-accent-primary">Sonnet</span> es el <em class="brand-accent-secondary">equilibrio</em> habitual</h2>
+          <div class="slide--body">
+            <p>Equilibrio entre rapidez y calidad: <strong>código</strong>, textos medianos, trabajo diario. Suele ser el <strong>default</strong> cuando no sabés qué elegir.</p>
+          </div>
+        </div>
+        <aside class="metric-panel" aria-label="Comparativo aproximado para Sonnet">
+          <p class="metric-panel__title">Relación aproximada</p>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Inteligencia</span>
+              <span class="metric-row__hint">tareas exigentes</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 72%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Velocidad</span>
+              <span class="metric-row__hint">tiempo de respuesta</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 68%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Costo relativo</span>
+              <span class="metric-row__hint">más largo = más caro</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 52%"></div></div>
+          </div>
+          <p class="metric-legend">Comparación orientativa dentro de la familia Claude.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 6 Opus -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide-model-layout">
+        <div>
+          <p class="brand-kicker">Modelo — Opus</p>
+          <h2 class="brand-heading"><span class="brand-accent-primary">Opus</span> maximiza <em class="brand-accent-secondary">capacidad</em></h2>
+          <div class="slide--body">
+            <p>Lo más exigente: <strong>planes finos</strong>, mucha información, código delicado. <strong>Más lento y más caro</strong>; usarlo cuando el resultado lo vale.</p>
+          </div>
+        </div>
+        <aside class="metric-panel" aria-label="Comparativo aproximado para Opus">
+          <p class="metric-panel__title">Relación aproximada</p>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Inteligencia</span>
+              <span class="metric-row__hint">tareas exigentes</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 96%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Velocidad</span>
+              <span class="metric-row__hint">tiempo de respuesta</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 42%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row__head">
+              <span class="metric-row__label">Costo relativo</span>
+              <span class="metric-row__hint">más largo = más caro</span>
+            </div>
+            <div class="metric-track"><div class="metric-fill" style="--m: 92%"></div></div>
+          </div>
+          <p class="metric-legend">Comparación orientativa dentro de la familia Claude.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 7 Resumen -->
+    <section class="slide slide--align-start" aria-hidden="true">
+      <div class="slide--text-inner slide--text-inner--wide">
+        <p class="brand-kicker">Resumen</p>
+        <h2 class="brand-heading">Misma familia, <span class="brand-accent-primary">distintas prioridades</span></h2>
+        <div class="model-grid">
+          <article class="model-card">
+            <h3 class="model-card__name"><span class="tier">Haiku</span> — rápido</h3>
+            <p><strong>Corto, volumen, barato.</strong> No para lo más fino.</p>
+          </article>
+          <article class="model-card">
+            <h3 class="model-card__name"><span class="tier">Sonnet</span> — equilibrado</h3>
+            <p><strong>Código y día a día.</strong> El más versátil por defecto.</p>
+          </article>
+          <article class="model-card">
+            <h3 class="model-card__name"><span class="tier">Opus</span> — máxima capacidad</h3>
+            <p><strong>Lo difícil.</strong> Más lento y caro; a medida.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <nav class="deck-nav" aria-label="Navegación de la presentación">
+      <span class="deck-hint" id="slideHint">← → Espacio · avanzar</span>
+      <button type="button" class="btn-fullscreen" id="fullscreen">
+        Presentar en pantalla completa
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var deck = document.getElementById("deck");
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var total = slides.length;
+      var idx = 0;
+      var fsBtn = document.getElementById("fullscreen");
+      var hint = document.getElementById("slideHint");
+
+      function go(n) {
+        idx = Math.max(0, Math.min(total - 1, n));
+        slides.forEach(function (s, j) {
+          var on = j === idx;
+          s.classList.toggle("is-active", on);
+          s.setAttribute("aria-hidden", on ? "false" : "true");
+        });
+        if (hint) {
+          hint.textContent = "Diapositiva " + (idx + 1) + " de " + total + " · ← → Espacio";
+        }
+      }
+
+      function fullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function requestFullscreen(el) {
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        return Promise.reject();
+      }
+
+      fsBtn.addEventListener("click", function () {
+        if (fullscreenElement() !== deck) {
+          requestFullscreen(deck).catch(function () {});
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          go(idx + 1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          go(idx - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        }
+      });
+
+      go(0);
+    })();
+  </script>
+</body>
+</html>
